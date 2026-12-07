@@ -1,12 +1,21 @@
 use std::fs::File;
 use std::io::{self, BufRead, Write, stdin};
+use std::collections::HashMap;
 
 fn main() {
+    
+    let mut abbreviations = HashMap::new();
+    let abb_iter = read_lines("Bible_Abbreviations.csv").unwrap();
+
+    for line in abb_iter.map_while(Result::ok) {
+        let (a, b) = line.split_once(',').unwrap();
+        abbreviations.insert(a.to_string(), b.to_string());
+    }
 
     let mut continue_input = "Y".to_string();
 
     while continue_input.chars().nth(0).unwrap() == 'Y' {
-
+        
         // Read in the verse reference
         println!("Please enter the verse you'd like");
         let mut book = capitalize(input_string("The book: "));
@@ -27,6 +36,8 @@ fn main() {
         let mut book_found = false;
         let mut chapter_found = false;
         let mut verse_found = false;
+
+        book = convert_book(&abbreviations, &book).to_uppercase();
 
         for line in bible_iter.map_while(Result::ok) {
 
@@ -49,7 +60,7 @@ fn main() {
             }
             if chapter_found && text_in_text(vec![&format!("{verse}")], &line[..verse.len()]) {
                 verse_found = true;
-                verse_text = line;
+                verse_text = pretty_print(line);
                 break;
             }
         }
@@ -107,7 +118,7 @@ fn capitalize(string: String) -> String {
 
 // Checks if any of the strings in a vector is contained in a string
 fn text_in_text(strings: Vec<&str>, text: &str) -> bool {
-
+    
     let mut contains_text = false;
 
     for string in strings.iter() {
@@ -117,4 +128,37 @@ fn text_in_text(strings: Vec<&str>, text: &str) -> bool {
     }
 
     contains_text
+}
+
+fn pretty_print(text: String) -> String {
+    let mut new_text = vec![""];
+    let mut first = 0;
+    let mut last = 80; 
+
+    while text.len() >= last {
+        let index = text[first..last].rfind(" ").unwrap() + first;
+
+        new_text.push(&text[first..index]);
+        first = index;
+        last = index + 80;
+    }
+
+    if new_text.len() < 2 {
+        return text;
+    }
+
+    new_text.push(&text[first..]);
+
+    let to_return = new_text[1..].join("\n");
+
+    to_return
+}
+
+fn convert_book(abbreviations: &HashMap<String, String>, input_book: &str) -> String {
+    for (key, val) in abbreviations.iter() {
+        if key.to_uppercase().contains(input_book) {
+            return val.to_string();
+        }
+    }
+    return input_book.to_string();
 }
