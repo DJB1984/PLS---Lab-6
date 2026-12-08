@@ -2,6 +2,11 @@ use std::fs::File;
 use std::io::{self, BufRead, Write, stdin};
 use std::collections::HashMap;
 
+/**
+ * Bible lookup program implemented in Rust
+ * Coded by Ben Roberts and Davis Brooks
+ */
+
 fn main() {
     
     let mut abbreviations = HashMap::new();
@@ -20,17 +25,11 @@ fn main() {
         println!("Please enter the verse you'd like");
         let mut book = capitalize(input_string("The book: "));
         let chapter = input_string("The chapter: ");
-        let chapter_type :&str;
+        let mut chapter_type = "NOT A CHAPTER";
         let verse = input_string("The verse: ");
         let mut verse_text = "".to_string();
-
-        if text_in_text(vec![&format!("PSALM")], &book) {
-            chapter_type = "PSALM";
-        }
-        else {
-            chapter_type = "CHAPTER";
-        }
-
+        let verse_int: i32 = verse.parse().unwrap();
+        
         let bible_iter = read_lines("Bible.txt").unwrap();
 
         let mut book_found = false;
@@ -42,8 +41,19 @@ fn main() {
         for line in bible_iter.map_while(Result::ok) {
 
             // Check if the verse doesn't exist
-            if chapter_found && text_in_text(vec!["CHAPTER", "PSALM", "THE BOOK OF"], &line) {
-                break;
+            if chapter_found /*&& text_in_text(vec!["CHAPTER", "PSALM", "THE BOOK OF"], &line)*/  {
+
+                //Check the line number is valid
+                let line_num_vec : Vec<&str> = line.split(" ").collect();
+                if let Ok(line_num) = line_num_vec[0].parse() {
+
+                    if verse_int < 1 || verse_int > line_num {
+                        break;
+                    }
+                }
+                else { 
+                    break;
+                }
             }
             // Check if the chapter doesn't exist
             if book_found && text_in_text(vec!["THE BOOK OF"], &line) {
@@ -54,11 +64,18 @@ fn main() {
             if text_in_text(vec![&format!("THE BOOK OF {book}")], &line) {
                 book = (&line[12..]).trim().to_string().clone();
                 book_found = true;
+
+                if text_in_text(vec![&format!("PSALMS")], &book) {
+                    chapter_type = "PSALM";
+                }
+                else {
+                    chapter_type = "CHAPTER";
+                }
             }
             if book_found && text_in_text(vec![&format!("{chapter_type} {chapter}")], &line) {
                 chapter_found = true;
             }
-            if chapter_found && text_in_text(vec![&format!("{verse}")], &line[..verse.len()]) {
+            if chapter_found && verse != "" && text_in_text(vec![&format!("{verse}")], &line[..verse.len()]) {
                 verse_found = true;
                 verse_text = pretty_print(line);
                 break;
@@ -130,6 +147,8 @@ fn text_in_text(strings: Vec<&str>, text: &str) -> bool {
     contains_text
 }
 
+// FIXME: mark 16:20 doesn't print properly.
+// Pretty Prints the text
 fn pretty_print(text: String) -> String {
     let mut new_text = vec![""];
     let mut first = 0;
