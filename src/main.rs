@@ -40,20 +40,13 @@ fn main() {
 
         for line in bible_iter.map_while(Result::ok) {
 
+            if text_in_text(vec![&format!("THE BOOK OF")], &line) {
+                println!("{line}");
+            }
+
             // Check if the verse doesn't exist
-            if chapter_found /*&& text_in_text(vec!["CHAPTER", "PSALM", "THE BOOK OF"], &line)*/  {
-
-                //Check the line number is valid
-                let line_num_vec : Vec<&str> = line.split(" ").collect();
-                if let Ok(line_num) = line_num_vec[0].parse() {
-
-                    if verse_int < 1 || verse_int > line_num {
-                        break;
-                    }
-                }
-                else { 
-                    break;
-                }
+            if chapter_found && (verse_int < 1 || line == "") {
+                break;
             }
             // Check if the chapter doesn't exist
             if book_found && text_in_text(vec!["THE BOOK OF"], &line) {
@@ -63,6 +56,7 @@ fn main() {
             // Search for the book, then chapter, then verse
             if text_in_text(vec![&format!("THE BOOK OF {book}")], &line) {
                 book = (&line[12..]).trim().to_string().clone();
+                println!("{book}");
                 book_found = true;
 
                 if text_in_text(vec![&format!("PSALMS")], &book) {
@@ -147,7 +141,6 @@ fn text_in_text(strings: Vec<&str>, text: &str) -> bool {
     contains_text
 }
 
-// FIXME: mark 16:20 doesn't print properly.
 // Pretty Prints the text
 fn pretty_print(text: String) -> String {
     let mut new_text = vec![""];
@@ -173,9 +166,10 @@ fn pretty_print(text: String) -> String {
     to_return
 }
 
+// Convert an abbreviation to a book
 fn convert_book(abbreviations: &HashMap<String, String>, input_book: &str) -> String {
     for (key, val) in abbreviations.iter() {
-        if key.to_uppercase().contains(input_book) {
+        if key.to_uppercase().contains("THE BOOK OF {input_book}") {
             return val.to_string();
         }
     }
