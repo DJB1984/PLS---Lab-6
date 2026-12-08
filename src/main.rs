@@ -1,6 +1,8 @@
 use std::fs::File;
 use std::io::{self, BufRead, Write, stdin};
 use std::collections::HashMap;
+use std::fs::OpenOptions;
+// use std::io::Write;
 
 /**
  * Bible lookup program implemented in Rust
@@ -9,6 +11,12 @@ use std::collections::HashMap;
 
 fn main() {
     
+    let mut output_file = OpenOptions::new()
+                                    .create(true)
+                                    .append(true)
+                                    .open("verses.txt")
+                                    .expect("Should open file fine");
+
     let mut abbreviations = HashMap::new();
     let abb_iter = read_lines("Bible_Abbreviations.csv").unwrap();
 
@@ -66,6 +74,8 @@ fn main() {
             }
             if chapter_found && verse != "" && text_in_text(vec![&format!("{verse}")], &line[..verse.len()]) {
                 verse_found = true;
+                let slice:&str = &line;
+                writeln!(output_file, "{book} {chapter}:{slice}").unwrap();
                 verse_text = pretty_print(line);
                 break;
             }
