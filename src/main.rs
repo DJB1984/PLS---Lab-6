@@ -3,8 +3,10 @@ use std::io::{self, BufRead, Write, stdin};
 use std::collections::HashMap;
 
 /**
- * Bible lookup program implemented in Rust
- * Coded by Ben Roberts and Davis Brooks
+ * Authors: Ben Roberts and Davis Brooks
+ * Description: Bible lookup program implemented in Rust 
+ * Date: 12/7/2026
+ * limitations: Pretty print breaks if a word exceeds 80 characters.
  */
 
 fn main() {
@@ -28,8 +30,15 @@ fn main() {
         let mut chapter_type = "NOT A CHAPTER";
         let verse = input_string("The verse: ");
         let mut verse_text = "".to_string();
-        let verse_int: i32 = verse.parse().unwrap();
-        
+
+        //Turn the verse into an integer
+        let verse_int_cast = verse.parse();
+        let verse_int : i32;
+        match verse_int_cast {
+            Ok(n) => verse_int = n,
+            Err(_) => verse_int = -1
+        }
+
         let bible_iter = read_lines("Bible.txt").unwrap();
 
         let mut book_found = false;
@@ -161,7 +170,7 @@ fn pretty_print(text: String) -> String {
     to_return
 }
 
-// Convert an abbreviation to a book
+// Read the abbreviations into memory
 fn convert_book(abbreviations: &HashMap<String, String>, input_book: &str) -> String {
     for (key, val) in abbreviations.iter() {
         if key.to_uppercase().contains("THE BOOK OF {input_book}") {
