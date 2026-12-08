@@ -40,10 +40,6 @@ fn main() {
 
         for line in bible_iter.map_while(Result::ok) {
 
-            if text_in_text(vec![&format!("THE BOOK OF")], &line) {
-                println!("{line}");
-            }
-
             // Check if the verse doesn't exist
             if chapter_found && (verse_int < 1 || line == "") {
                 break;
@@ -56,7 +52,6 @@ fn main() {
             // Search for the book, then chapter, then verse
             if text_in_text(vec![&format!("THE BOOK OF {book}")], &line) {
                 book = (&line[12..]).trim().to_string().clone();
-                println!("{book}");
                 book_found = true;
 
                 if text_in_text(vec![&format!("PSALMS")], &book) {
